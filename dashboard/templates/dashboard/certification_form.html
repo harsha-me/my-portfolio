@@ -1,0 +1,41 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if certification %}Edit Certification{% else %}New Certification{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name">Certification Name</label>
+            <input type="text" id="name" name="name" value="{{ certification.name|default:'' }}" required placeholder="e.g. Oracle Certified Professional: Java SE 11 Developer">
+        </div>
+        <div class="form-group">
+            <label for="issuer">Issuing Organization</label>
+            <input type="text" id="issuer" name="issuer" value="{{ certification.issuer|default:'' }}" placeholder="e.g. Oracle">
+        </div>
+        <div class="form-group">
+            <label for="year">Year Obtained</label>
+            <input type="text" id="year" name="year" value="{{ certification.year|default:'' }}" placeholder="2024" maxlength="4">
+        </div>
+        <div class="form-group">
+            <label for="url">Credential URL</label>
+            <input type="url" id="url" name="url" value="{{ certification.url|default:'' }}" placeholder="https://verify.oracle.com/...">
+        </div>
+        <div class="form-group">
+            <label for="order">Display Order</label>
+            <input type="number" id="order" name="order" value="{{ certification.order|default:0 }}" min="0">
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_active" {% if certification.is_active or not certification %}checked{% endif %}>
+                <span>Show on portfolio</span>
+            </label>
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'dashboard:certification_list' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if certification %}Update{% else %}Create{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form method="POST" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+        <div class="form-section">
+            <h3>Personal Information</h3>
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" value="{{ profile.full_name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="tagline">Tagline</label>
+                <input type="text" id="tagline" name="tagline" value="{{ profile.tagline }}">
+            </div>
+            <div class="form-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="4">{{ profile.bio }}</textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" value="{{ profile.email }}">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone" value="{{ profile.phone }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" value="{{ profile.location }}">
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Social Links</h3>
+            <div class="form-group">
+                <label for="github_url">GitHub URL</label>
+                <input type="url" id="github_url" name="github_url" value="{{ profile.github_url }}">
+            </div>
+            <div class="form-group">
+                <label for="linkedin_url">LinkedIn URL</label>
+                <input type="url" id="linkedin_url" name="linkedin_url" value="{{ profile.linkedin_url }}">
+            </div>
+            <div class="form-group">
+                <label for="twitter_url">Twitter/X URL</label>
+                <input type="url" id="twitter_url" name="twitter_url" value="{{ profile.twitter_url }}">
+            </div>
+            <div class="form-group">
+                <label for="dribbble_url">Dribbble URL</label>
+                <input type="url" id="dribbble_url" name="dribbble_url" value="{{ profile.dribbble_url }}">
+            </div>
+        </div>
+        <div class="form-section full-width">
+            <h3>Uploads</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="avatar">Avatar Image</label>
+                    <input type="file" id="avatar" name="avatar" accept="image/*">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="Current avatar" class="preview-img">
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="resume_file">Resume (PDF)</label>
+                    <input type="file" id="resume_file" name="resume_file" accept=".pdf">
+                    {% if profile.resume_file %}
+                    <a href="{{ profile.resume_file.url }}" class="file-link">Current: {{ profile.resume_file.name }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="form-actions full-width">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

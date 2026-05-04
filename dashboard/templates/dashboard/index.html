@@ -1,0 +1,173 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon projects">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ total_projects }}</span>
+            <span class="stat-label">Total Projects</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon skills">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ total_skills }}</span>
+            <span class="stat-label">Active Skills</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon messages">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ total_messages }}</span>
+            <span class="stat-label">Messages</span>
+        </div>
+        {% if unread_messages %}
+        <span class="stat-badge">{{ unread_messages }} unread</span>
+        {% endif %}
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon recent">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ recent_messages_count }}</span>
+            <span class="stat-label">Last 30 Days</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3 class="chart-title">Messages This Week</h3>
+        <canvas id="messagesChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3 class="chart-title">Projects by Status</h3>
+        <canvas id="projectsChart"></canvas>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="recent-grid">
+    <div class="recent-card">
+        <div class="recent-header">
+            <h3>Recent Messages</h3>
+            <a href="{% url 'dashboard:message_list' %}" class="view-all">View all</a>
+        </div>
+        <div class="recent-list">
+            {% for msg in recent_contacts %}
+            <a href="{% url 'dashboard:message_detail' msg.pk %}" class="recent-item">
+                <div class="recent-item-avatar">{{ msg.name|make_list|first|upper }}</div>
+                <div class="recent-item-info">
+                    <span class="recent-item-name">{{ msg.name }}</span>
+                    <span class="recent-item-subject">{{ msg.subject|truncatechars:40 }}</span>
+                </div>
+                <span class="recent-item-time">{{ msg.created_at|timesince }} ago</span>
+            </a>
+            {% empty %}
+            <div class="empty-list">No messages yet</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="recent-card">
+        <div class="recent-header">
+            <h3>Recent Projects</h3>
+            <a href="{% url 'dashboard:project_list' %}" class="view-all">View all</a>
+        </div>
+        <div class="recent-list">
+            {% for proj in recent_projects %}
+            <a href="{% url 'dashboard:project_edit' proj.pk %}" class="recent-item">
+                <div class="recent-item-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <div class="recent-item-info">
+                    <span class="recent-item-name">{{ proj.title }}</span>
+                    <span class="recent-item-subject">{{ proj.status|capfirst }}{% if proj.featured %} - Featured{% endif %}</span>
+                </div>
+                <span class="recent-item-time">{{ proj.created_at|timesince }} ago</span>
+            </a>
+            {% empty %}
+            <div class="empty-list">No projects yet</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const isDark = document.documentElement.getAttribute('data-dashboard-theme') === 'dark';
+    const textColor = isDark ? '#a0a0b0' : '#555565';
+    const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+    // Messages chart
+    const msgData = {{ messages_by_day|safe }};
+    const msgCtx = document.getElementById('messagesChart');
+    if (msgCtx) {
+        new Chart(msgCtx, {
+            type: 'line',
+            data: {
+                labels: msgData.map(d => d.date),
+                datasets: [{
+                    label: 'Messages',
+                    data: msgData.map(d => d.count),
+                    borderColor: '#818cf8',
+                    backgroundColor: 'rgba(129,140,248,0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#818cf8',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: gridColor }, ticks: { color: textColor } },
+                    y: { grid: { color: gridColor }, ticks: { color: textColor, stepSize: 1 }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // Projects chart
+    const projData = {{ projects_by_status|safe }};
+    const projCtx = document.getElementById('projectsChart');
+    if (projCtx) {
+        new Chart(projCtx, {
+            type: 'doughnut',
+            data: {
+                labels: projData.map(d => d.status),
+                datasets: [{
+                    data: projData.map(d => d.count),
+                    backgroundColor: ['#818cf8', '#f59e0b', '#22c55e'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: textColor, padding: 20 } }
+                },
+                cutout: '65%',
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

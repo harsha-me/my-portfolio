@@ -1,0 +1,33 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Contact Messages{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <p class="content-subtitle">Messages from your portfolio contact form</p>
+</div>
+
+<div class="message-list">
+    {% for msg in messages %}
+    <a href="{% url 'dashboard:message_detail' msg.pk %}" class="message-item {% if not msg.is_read %}unread{% endif %}">
+        <div class="message-avatar">{{ msg.name|make_list|first|upper }}</div>
+        <div class="message-content">
+            <div class="message-header">
+                <span class="message-name">{{ msg.name }}</span>
+                <span class="message-email">{{ msg.email }}</span>
+            </div>
+            <div class="message-subject">{{ msg.subject }}</div>
+            <div class="message-preview">{{ msg.message|truncatechars:100 }}</div>
+        </div>
+        <div class="message-meta">
+            <span class="message-time">{{ msg.created_at|date:"M d, Y" }}</span>
+            <span class="message-time-short">{{ msg.created_at|timesince }} ago</span>
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-state-card">
+        <p>No messages yet. They will appear here when visitors use your contact form.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

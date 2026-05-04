@@ -1,0 +1,73 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if project %}Edit Project{% else %}New Project{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form method="POST" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+        <div class="form-section">
+            <h3>Basic Information</h3>
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" value="{{ project.title|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="slug">Slug</label>
+                <input type="text" id="slug" name="slug" value="{{ project.slug|default:'' }}" placeholder="auto-generated" class="mono">
+            </div>
+            <div class="form-group">
+                <label for="short_description">Short Description</label>
+                <input type="text" id="short_description" name="short_description" value="{{ project.short_description|default:'' }}" maxlength="250">
+            </div>
+            <div class="form-group">
+                <label for="description">Full Description</label>
+                <textarea id="description" name="description" rows="6" required>{{ project.description|default:'' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="technologies">Technologies (comma-separated)</label>
+                <input type="text" id="technologies" name="technologies" value="{{ project.technologies|default:'' }}" placeholder="Django, React, PostgreSQL">
+            </div>
+        </div>
+        <div class="form-section">
+            <h3>Links & Settings</h3>
+            <div class="form-group">
+                <label for="github_url">GitHub URL</label>
+                <input type="url" id="github_url" name="github_url" value="{{ project.github_url|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="live_url">Live Demo URL</label>
+                <input type="url" id="live_url" name="live_url" value="{{ project.live_url|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="image">Project Image</label>
+                <input type="file" id="image" name="image" accept="image/*">
+                {% if project.image %}
+                <img src="{{ project.image.url }}" alt="Current image" class="preview-img">
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="draft" {% if project.status == 'draft' %}selected{% endif %}>Draft</option>
+                    <option value="published" {% if project.status == 'published' or not project %}selected{% endif %}>Published</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="featured" {% if project.featured %}checked{% endif %}>
+                    <span>Featured Project</span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label for="order">Display Order</label>
+                <input type="number" id="order" name="order" value="{{ project.order|default:0 }}" min="0">
+            </div>
+        </div>
+        <div class="form-actions full-width">
+            <a href="{% url 'dashboard:project_list' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if project %}Update{% else %}Create{% endif %} Project</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

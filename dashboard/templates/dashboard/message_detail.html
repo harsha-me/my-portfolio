@@ -1,0 +1,39 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Message{% endblock %}
+
+{% block content %}
+<div class="card message-detail">
+    <div class="message-detail-header">
+        <a href="{% url 'dashboard:message_list' %}" class="back-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back to messages
+        </a>
+        <div class="message-detail-actions">
+            <a href="{% url 'dashboard:message_delete' message.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this message?')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Delete
+            </a>
+        </div>
+    </div>
+    <div class="message-detail-info">
+        <div class="message-detail-avatar">{{ message.name|make_list|first|upper }}</div>
+        <div>
+            <h2>{{ message.subject }}</h2>
+            <div class="message-detail-meta">
+                <span><strong>From:</strong> {{ message.name }} &lt;{{ message.email }}&gt;</span>
+                <span><strong>Date:</strong> {{ message.created_at|date:"F d, Y \\a\\t g:i A" }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="message-detail-body">
+        {{ message.message|linebreaks }}
+    </div>
+    <div class="message-detail-reply">
+        <a href="mailto:{{ message.email }}?subject=Re: {{ message.subject }}" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Reply via Email
+        </a>
+    </div>
+</div>
+{% endblock %}

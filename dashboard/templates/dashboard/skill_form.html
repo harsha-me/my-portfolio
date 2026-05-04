@@ -1,0 +1,44 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if skill %}Edit Skill{% else %}New Skill{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name">Skill Name</label>
+            <input type="text" id="name" name="name" value="{{ skill.name|default:'' }}" required placeholder="e.g. Java">
+        </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="languages" {% if skill.category == 'languages' %}selected{% endif %}>Languages</option>
+                <option value="frontend" {% if skill.category == 'frontend' %}selected{% endif %}>Frontend</option>
+                <option value="backend" {% if skill.category == 'backend' %}selected{% endif %}>Backend</option>
+                <option value="databases" {% if skill.category == 'databases' %}selected{% endif %}>Databases</option>
+                <option value="tools" {% if skill.category == 'tools' %}selected{% endif %}>Tools</option>
+                <option value="concepts" {% if skill.category == 'concepts' %}selected{% endif %}>Concepts</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="icon">Icon / Emoji (optional)</label>
+            <input type="text" id="icon" name="icon" value="{{ skill.icon|default:'' }}" placeholder="e.g. ☕ or fa-java" maxlength="50">
+        </div>
+        <div class="form-group">
+            <label for="order">Display Order</label>
+            <input type="number" id="order" name="order" value="{{ skill.order|default:0 }}" min="0">
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_active" {% if skill.is_active or not skill %}checked{% endif %}>
+                <span>Show on portfolio</span>
+            </label>
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'dashboard:skill_list' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if skill %}Update{% else %}Create{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if leadership %}Edit Leadership{% else %}New Leadership{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="role">Role / Position</label>
+            <input type="text" id="role" name="role" value="{{ leadership.role|default:'' }}" required placeholder="e.g. Core Member">
+        </div>
+        <div class="form-group">
+            <label for="organization">Organization / Club</label>
+            <input type="text" id="organization" name="organization" value="{{ leadership.organization|default:'' }}" required placeholder="e.g. TIF Innovation Club">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" required placeholder="Describe your role and achievements">{{ leadership.description|default:'' }}</textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="start_year">Start Year</label>
+                <input type="text" id="start_year" name="start_year" value="{{ leadership.start_year|default:'' }}" placeholder="2023" maxlength="4">
+            </div>
+            <div class="form-group">
+                <label for="end_year">End Year</label>
+                <input type="text" id="end_year" name="end_year" value="{{ leadership.end_year|default:'' }}" placeholder="2024" maxlength="4">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_current" {% if leadership.is_current %}checked{% endif %}>
+                <span>Currently active</span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label for="order">Display Order</label>
+            <input type="number" id="order" name="order" value="{{ leadership.order|default:0 }}" min="0">
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_active" {% if leadership.is_active or not leadership %}checked{% endif %}>
+                <span>Show on portfolio</span>
+            </label>
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'dashboard:leadership_list' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if leadership %}Update{% else %}Create{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

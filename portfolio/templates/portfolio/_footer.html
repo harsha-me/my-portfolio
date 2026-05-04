@@ -1,0 +1,29 @@
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="logo-bracket">{</span>{{ profile.full_name|default:'Dev' }}<span class="logo-bracket">}</span>
+                <p>Crafting digital experiences with code and creativity.</p>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <h4>Navigation</h4>
+                    <a href="#about">About</a>
+                    <a href="#skills">Skills</a>
+                    <a href="#projects">Projects</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Social</h4>
+                    {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+                    {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+                    {% if profile.twitter_url %}<a href="{{ profile.twitter_url }}" target="_blank" rel="noopener">Twitter</a>{% endif %}
+                    {% if profile.dribbble_url %}<a href="{{ profile.dribbble_url }}" target="_blank" rel="noopener">Dribbble</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} {{ profile.full_name|default:'Developer' }}. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

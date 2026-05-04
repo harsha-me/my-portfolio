@@ -1,0 +1,51 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if education %}Edit Education{% else %}New Education{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="title">Degree / Program</label>
+            <input type="text" id="title" name="title" value="{{ education.title|default:'' }}" required placeholder="e.g. B-Tech Computer Science">
+        </div>
+        <div class="form-group">
+            <label for="institution">Institution</label>
+            <input type="text" id="institution" name="institution" value="{{ education.institution|default:'' }}" required placeholder="e.g. KL University">
+        </div>
+        <div class="form-group">
+            <label for="description">Details (CGPA, achievements, etc.)</label>
+            <textarea id="description" name="description" rows="3" placeholder="e.g. CGPA: 9.2">{{ education.description|default:'' }}</textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="start_year">Start Year</label>
+                <input type="text" id="start_year" name="start_year" value="{{ education.start_year|default:'' }}" placeholder="2022" maxlength="4" required>
+            </div>
+            <div class="form-group">
+                <label for="end_year">End Year</label>
+                <input type="text" id="end_year" name="end_year" value="{{ education.end_year|default:'' }}" placeholder="2026" maxlength="4">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" value="{{ education.location|default:'' }}" placeholder="e.g. Vijayawada, India">
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_current" {% if education.is_current or not education %}checked{% endif %}>
+                <span>Currently studying</span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label for="order">Display Order</label>
+            <input type="number" id="order" name="order" value="{{ education.order|default:0 }}" min="0">
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'dashboard:education_list' %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if education %}Update{% else %}Create{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
